@@ -430,7 +430,7 @@ refresh();
 
 function saveSettings(){
 let players=Number(document.getElementById("settingPlayers").value);
-if(!Number.isInteger(players)||players<1||players>1000){
+if(!Number.isInteger(players)||players<1||players>10000){
 document.getElementById("settingsMessage").textContent="Enter a player limit from 1 to 1000.";
 return;
 }
