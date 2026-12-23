@@ -3,265 +3,296 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BlastHosting</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlastHosting | Minecraft Server Panel</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
-header{padding:20px 7%;background:#111a30;border-bottom:1px solid #293b5c}
-.logo{font-size:26px;font-weight:bold;color:#61e6a5}
-nav{margin-top:15px;display:flex;gap:8px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;background:#1b2945;padding:9px 12px;border-radius:7px}
-main{max-width:1100px;margin:25px auto;padding:20px}
-.panel{background:#141f37;border:1px solid #293b5c;border-radius:14px;padding:22px;margin:20px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
-.stat,.server,.plugin{background:#1b2945;padding:18px;border-radius:10px;margin-top:12px}
-.stat strong{display:block;font-size:26px;color:#61e6a5;margin-top:8px}
-.muted{color:#9eacc7}
-input,select,textarea{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #35496c;border-radius:8px;background:#0c1528;color:white}
-textarea{min-height:180px;font-family:monospace}
-button{background:#61e6a5;color:#07150f;border:0;border-radius:7px;padding:11px 15px;margin:5px;cursor:pointer;font-weight:bold}
-.stop,.delete{background:#e35b68;color:white}
-.restart,.secondary{background:#405777;color:white}
-.status{font-weight:bold;color:#ffc66d}
-.folder{display:inline-block;background:#1b2945;padding:15px;margin:7px;border-radius:9px;cursor:pointer;border:1px solid #35496c}
-.file{display:block;width:100%;text-align:left;background:#1b2945;color:white;margin:8px 0}
-.plugin button{margin-top:10px}
-.admin-stat{border-left:4px solid #61e6a5}
-footer{text-align:center;color:#8795b0;padding:30px}
+body{margin:0;background:#0b1020;color:#edf2ff;font-family:Arial,sans-serif}
+header{padding:20px 28px;background:#111a30;border-bottom:1px solid #263451;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:bold;color:#65e6a5}
+.logo span{color:white}
+header small{color:#a8b5ce}
+.layout{display:flex;min-height:calc(100vh - 75px)}
+nav{width:210px;background:#10182b;padding:18px 12px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;color:#c8d3e8}
+main{padding:26px;width:100%;max-width:1200px}
+button{border:0;border-radius:8px;padding:10px 14px;background:#263653;color:white;cursor:pointer;font-weight:bold}
+button:hover{filter:brightness(1.2)}
+button.primary{background:#19a66a}
+button.danger{background:#c94d59}
+button.active{background:#1d8b68}
+input,select,textarea{width:100%;padding:11px;margin:7px 0 14px;background:#0b1427;color:white;border:1px solid #344665;border-radius:7px}
+.card{background:#141f35;border:1px solid #293b5b;border-radius:12px;padding:18px;margin-bottom:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.stat{font-size:27px;color:#65e6a5;font-weight:bold;margin-top:8px}
+h1{margin-top:0}h2{font-size:19px}
+.muted{color:#9cabc4;font-size:13px;line-height:1.5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{width:auto}
+.item{padding:13px 0;border-bottom:1px solid #293b5b}
+.item:last-child{border:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1b;padding:14px;border-radius:8px;color:#9fffc6;min-height:90px}
+.notice{border-left:4px solid #e4b64d;padding:12px;background:#302a1a;color:#f5dfa5;border-radius:6px;margin-bottom:18px}
+.hidden{display:none}
+.file{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #293b5b}
+@media(max-width:650px){.layout{display:block}nav{width:100%;display:flex;overflow-x:auto}nav button{min-width:120px;text-align:center}main{padding:15px}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">⚡ BlastHosting</div>
-<nav>
-<a href="#dashboard">Dashboard</a>
-<a href="#create">Create Server</a>
-<a href="#files">File Manager</a>
-<a href="#plugins">Plugins</a>
-<a href="#admin">Admin Panel</a>
-</nav>
+ <div class="logo">⚡ Blast<span>Hosting</span></div>
+ <small>Minecraft Server Control Panel</small>
 </header>
+<div class="layout">
+<nav>
+ <button class="active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+ <button onclick="showPage('servers',this)">🖥 My Servers</button>
+ <button onclick="showPage('files',this)">📁 File Manager</button>
+ <button onclick="showPage('plugins',this)">🧩 Plugins</button>
+ <button onclick="showPage('backups',this)">💾 Backups</button>
+ <button onclick="showPage('console',this)">⌨ Console</button>
+ <button onclick="showPage('admin',this)">⚙ Admin Panel</button>
+</nav>
 <main>
+<div class="notice">Demo website: these controls simulate a hosting panel in your browser. They do not create or control real Minecraft servers. The RAM, storage and uptime shown are targets, not available resources.</div>
+
 <section id="dashboard">
-<h1>BlastHosting Dashboard</h1>
-<p class="muted">Your Minecraft server control panel.</p>
-<div class="grid">
-<div class="stat">RAM target<strong>48 GB</strong></div>
-<div class="stat">Storage target<strong>48 GB</strong></div>
-<div class="stat">Uptime goal<strong>24/7</strong></div>
+<h1>Dashboard</h1>
+<p class="muted">Welcome to your BlastHosting control panel.</p>
+<div class="cards">
+ <div class="card">RAM target<div class="stat">48 GB</div></div>
+ <div class="card">Storage target<div class="stat">48 GB</div></div>
+ <div class="card">Uptime goal<div class="stat">24/7</div></div>
+ <div class="card">Demo servers<div class="stat" id="serverCount">0</div></div>
+</div>
+<div class="card">
+<h2>Create a Minecraft Server</h2>
+<label>Server name</label><input id="newName" placeholder="My Minecraft Server">
+<label>Edition</label><select id="edition"><option>Java</option><option>Bedrock</option></select>
+<label>Version</label><input id="version" value="1.21.4">
+<label>Software</label><select id="software"><option>Paper</option><option>Vanilla</option><option>Fabric</option><option>Forge</option><option>Purpur</option></select>
+<label>Demo RAM allocation</label><select id="ram"><option>2 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option></select>
+<button class="primary" onclick="createServer()">＋ Create Demo Server</button>
+<p class="muted" id="createMessage"></p>
+</div>
+<div class="card"><h2>My Servers</h2><div id="dashboardServers">No demo servers created yet.</div></div>
+</section>
+
+<section id="servers" class="hidden">
+<h1>My Servers</h1>
+<div class="card"><div id="serverList">No servers created yet.</div></div>
+</section>
+
+<section id="files" class="hidden">
+<h1>File Manager</h1>
+<div class="card">
+<p class="muted">Demo file browser. Changes are kept only in this page session.</p>
+<div class="row">
+<button onclick="openFolder('Server Root')">Server Root</button>
+<button onclick="openFolder('plugins')">plugins</button>
+<button onclick="openFolder('world')">world</button>
+<button onclick="openFolder('logs')">logs</button>
+</div>
+<h2 id="folderTitle">Server Root</h2>
+<div id="fileList"></div>
+<textarea id="fileEditor" rows="8" placeholder="Select a file to view or edit it..."></textarea>
+<div class="row"><button class="primary" onclick="saveFile()">Save demo file</button><button onclick="newFile()">＋ New file</button></div>
+<p class="muted" id="fileMessage"></p>
 </div>
 </section>
 
-<section class="panel" id="create">
-<h2>🚀 Create Minecraft Server</h2>
-<label>Server Name</label>
-<input id="serverName" placeholder="My Minecraft Server" maxlength="30">
-<label>Edition</label>
-<select id="edition"><option>Java Edition</option><option>Bedrock Edition</option></select>
-<label>Minecraft Version</label>
-<select id="version"><option>Latest Release</option><option>1.21.11</option><option>1.21.10</option><option>1.20.4</option></select>
-<label>Software</label>
-<select id="software"><option>Paper</option><option>Vanilla</option><option>Purpur</option><option>Fabric</option><option>Forge</option></select>
-<label>RAM target</label>
-<select id="ram"><option>2 GB</option><option>4 GB</option><option>8 GB</option><option>16 GB</option><option>48 GB (target only)</option></select>
-<button onclick="createServer()">Create Demo Server</button>
-<p id="message" class="muted"></p>
-</section>
-
-<section class="panel">
-<h2>🖥️ My Servers</h2>
-<div id="servers"><p class="muted">No servers created yet.</p></div>
-</section>
-
-<section class="panel" id="files">
-<h2>📁 File Manager</h2>
-<p class="muted">Select a demo folder.</p>
-<button class="folder" onclick="openFolder('root')">📁 Server Root</button>
-<button class="folder" onclick="openFolder('plugins')">📁 plugins</button>
-<button class="folder" onclick="openFolder('world')">📁 world</button>
-<button class="folder" onclick="openFolder('logs')">📁 logs</button>
-<h3 id="folderTitle">Server Root</h3>
-<div id="fileList"></div>
-<h3>📝 Demo File Editor</h3>
-<input id="fileName" placeholder="Selected file name" readonly>
-<textarea id="fileContent" placeholder="Select a file to preview..."></textarea>
-<button onclick="saveFile()">Save Demo File</button>
-<p id="fileMessage" class="muted"></p>
-</section>
-
-<section class="panel" id="plugins">
-<h2>🧩 Plugin Manager</h2>
+<section id="plugins" class="hidden">
+<h1>Plugin Manager</h1>
+<div class="card">
 <input id="pluginSearch" placeholder="Search plugins..." oninput="renderPlugins()">
-<label>Plugin category</label>
 <select id="pluginCategory" onchange="renderPlugins()">
-<option value="all">All categories</option>
-<option value="Administration">Administration</option>
-<option value="Protection">Protection</option>
-<option value="Economy">Economy</option>
-<option value="Gameplay">Gameplay</option>
+<option value="All">All categories</option><option>Essentials</option><option>Permissions</option><option>World</option><option>Other</option>
 </select>
 <div id="pluginList"></div>
-<h3>Installed Demo Plugins</h3>
-<div id="installedPlugins" class="muted">No plugins installed.</div>
-</section>
-
-<section class="panel" id="admin">
-<h2>🛡️ BlastHosting Admin Panel</h2>
-<p class="muted">Prototype overview of this dashboard.</p>
-<div class="grid">
-<div class="stat admin-stat">Total demo servers<strong id="totalServers">0</strong></div>
-<div class="stat admin-stat">Running demo servers<strong id="runningServers">0</strong></div>
-<div class="stat admin-stat">Installed demo plugins<strong id="totalPlugins">0</strong></div>
-<div class="stat admin-stat">Registered users<strong>0</strong></div>
 </div>
-<h3>Server Overview</h3>
-<div id="adminServers" class="muted">No demo servers available.</div>
-<h3>Plugin Overview</h3>
-<div id="adminPlugins" class="muted">No demo plugins installed.</div>
-<p class="muted">Admin statistics are based only on this browser session. This is not a secure administrator account or a real hosting control panel.</p>
 </section>
 
-<section class="panel">
-<h2>📟 Console Preview</h2>
-<p class="status" id="console">Demo console — not connected.</p>
+<section id="backups" class="hidden">
+<h1>Backup Manager</h1>
+<div class="card">
+<h2>Create a backup</h2>
+<p class="muted">Create a demo snapshot of your current file manager data.</p>
+<label>Backup name</label>
+<input id="backupName" placeholder="e.g. Before updating plugins">
+<button class="primary" onclick="createBackup()">＋ Create Backup</button>
+<p class="muted" id="backupMessage"></p>
+</div>
+<div class="card">
+<h2>Backup History</h2>
+<div id="backupList">No backups created yet.</div>
+</div>
 </section>
 
-<section class="panel">
-<h2>ℹ️ Important</h2>
-<p class="muted">This is a browser-based prototype. Real server controls, files, plugins, user accounts and administration need a secure backend and actual hosting hardware. The displayed 48 GB and 24/7 values are goals, not available resources.</p>
+<section id="console" class="hidden">
+<h1>Console</h1>
+<div class="card">
+<p class="muted">This is a simulated console, not a live server terminal.</p>
+<pre id="consoleOutput">BlastHosting demo console ready.
+No real Minecraft server is connected.</pre>
+<div class="row">
+<input id="consoleCommand" placeholder="Enter a demo command">
+<button class="primary" onclick="sendCommand()">Send</button>
+</div>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<h1>Admin Panel</h1>
+<div class="cards">
+<div class="card">Demo servers<div class="stat" id="adminServers">0</div></div>
+<div class="card">Installed demo plugins<div class="stat" id="adminPlugins">0</div></div>
+<div class="card">Saved demo backups<div class="stat" id="adminBackups">0</div></div>
+</div>
+<div class="card"><h2>Platform status</h2><p>Website interface: <b style="color:#65e6a5">Online</b></p><p>Real server connection: <b style="color:#e4b64d">Not connected</b></p></div>
 </section>
 </main>
-<footer>© 2026 BlastHosting</footer>
+</div>
 
 <script>
 let servers=[];
-let nextId=1;
-
-function createServer(){
- const name=document.getElementById("serverName").value.trim();
- if(!name){document.getElementById("message").textContent="Enter a server name first.";return;}
- servers.push({id:nextId++,name,edition:edition.value,version:version.value,software:software.value,ram:ram.value,status:"Stopped"});
- serverName.value="";
- message.textContent="Demo server created!";
- console.textContent="Created demo server: "+name;
- renderServers();
-}
-
-function controlServer(id,action){
- const s=servers.find(x=>x.id===id);
- if(!s)return;
- if(action==="start")s.status="Running (demo)";
- if(action==="stop")s.status="Stopped";
- if(action==="restart")s.status="Running (demo)";
- if(action==="delete"){
-  if(!confirm("Delete this demo server?"))return;
-  servers=servers.filter(x=>x.id!==id);
-  renderServers();return;
- }
- console.textContent=s.name+": "+action+" action (demo).";
- renderServers();
-}
-
-function renderServers(){
- const area=document.getElementById("servers");
- area.innerHTML="";
- if(!servers.length){area.textContent="No servers created yet.";updateAdmin();return;}
- servers.forEach(s=>{
-  const card=document.createElement("div");card.className="server";
-  const title=document.createElement("h3");title.textContent=s.name;
-  const details=document.createElement("p");details.textContent=s.edition+" • "+s.version+" • "+s.software+" • "+s.ram;
-  const status=document.createElement("p");status.className="status";status.textContent="Status: "+s.status;
-  card.append(title,details,status);
-  [["Start","start",""],["Stop","stop","stop"],["Restart","restart","restart"],["Delete","delete","delete"]].forEach(item=>{
-   const b=document.createElement("button");b.textContent=item[0];b.className=item[2];b.onclick=()=>controlServer(s.id,item[1]);card.appendChild(b);
-  });
-  area.appendChild(card);
- });
- updateAdmin();
-}
-
-const demoFiles={
- root:{"server.properties":"# Demo settings\nmotd=Welcome to BlastHosting\nmax-players=20\ngamemode=survival\n","eula.txt":"# Demo EULA file\neula=false\n"},
- plugins:{"README.txt":"Demo plugins folder.\n"},
- world:{"README.txt":"Demo world folder.\n"},
- logs:{"latest.log":"[Demo] BlastHosting console preview loaded.\n"}
+let installedPlugins=[];
+let backups=[];
+let currentFolder="Server Root";
+let currentFile="";
+let demoFiles={
+ "Server Root":{"server.properties":"motd=Welcome to BlastHosting\nmax-players=20\nonline-mode=true","eula.txt":"eula=true","README.txt":"Welcome to your demo server."},
+ "plugins":{"README.txt":"Your demo plugins folder."},
+ "world":{"README.txt":"Your demo world folder."},
+ "logs":{"latest.log":"[INFO] BlastHosting demo started."}
 };
-let currentFolder="root",currentFile="";
+const pluginData=[
+ {name:"EssentialsX",cat:"Essentials",desc:"Common server commands"},
+ {name:"LuckPerms",cat:"Permissions",desc:"Permission management"},
+ {name:"WorldGuard",cat:"World",desc:"Protect regions"},
+ {name:"GriefPrevention",cat:"World",desc:"Land claiming"},
+ {name:"Vault",cat:"Other",desc:"Plugin economy bridge"},
+ {name:"ShopGUIPlus",cat:"Other",desc:"Shop interface"},
+ {name:"Geyser",cat:"Other",desc:"Java and Bedrock compatibility"},
+ {name:"ViaVersion",cat:"Other",desc:"Version compatibility"}
+];
 
+function showPage(id,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ refresh();
+}
+function createServer(){
+ let name=document.getElementById("newName").value.trim();
+ if(!name){document.getElementById("createMessage").textContent="Please enter a server name.";return;}
+ servers.push({id:Date.now(),name,edition:document.getElementById("edition").value,version:document.getElementById("version").value,software:document.getElementById("software").value,ram:document.getElementById("ram").value,status:"Stopped"});
+ document.getElementById("newName").value="";
+ document.getElementById("createMessage").textContent="Demo server created!";
+ refresh();
+}
+function serverActions(id,action){
+ let s=servers.find(x=>x.id===id);if(!s)return;
+ if(action==="delete"){if(confirm("Delete this demo server?"))servers=servers.filter(x=>x.id!==id);}
+ else if(action==="start")s.status="Running";
+ else if(action==="stop")s.status="Stopped";
+ else if(action==="restart")s.status="Running";
+ refresh();
+}
+function serverHTML(s){
+ return `<div class="item"><b>${escapeHTML(s.name)}</b> <span class="muted">(${s.edition} ${escapeHTML(s.version)} · ${escapeHTML(s.software)} · ${s.ram})</span><p>Status: <b>${s.status}</b></p><div class="row"><button class="primary" onclick="serverActions(${s.id},'start')">Start</button><button onclick="serverActions(${s.id},'stop')">Stop</button><button onclick="serverActions(${s.id},'restart')">Restart</button><button class="danger" onclick="serverActions(${s.id},'delete')">Delete</button></div></div>`;
+}
+function refresh(){
+ document.getElementById("serverCount").textContent=servers.length;
+ document.getElementById("dashboardServers").innerHTML=servers.length?servers.map(serverHTML).join(""):"No demo servers created yet.";
+ document.getElementById("serverList").innerHTML=servers.length?servers.map(serverHTML).join(""):"No servers created yet.";
+ document.getElementById("adminServers").textContent=servers.length;
+ document.getElementById("adminPlugins").textContent=installedPlugins.length;
+ document.getElementById("adminBackups").textContent=backups.length;
+ renderBackups();
+ renderPlugins();
+}
 function openFolder(folder){
  currentFolder=folder;currentFile="";
- folderTitle.textContent=folder==="root"?"Server Root":folder;
- fileName.value="";fileContent.value="";fileList.innerHTML="";
- Object.keys(demoFiles[folder]).forEach(file=>{
-  const b=document.createElement("button");b.className="file";b.textContent="📄 "+file;b.onclick=()=>openFile(file);fileList.appendChild(b);
- });
- fileMessage.textContent="";
+ document.getElementById("folderTitle").textContent=folder;
+ document.getElementById("fileEditor").value="";
+ renderFiles();
 }
-function openFile(file){
- currentFile=file;fileName.value=file;fileContent.value=demoFiles[currentFolder][file];
- fileMessage.textContent="Previewing demo file: "+file;
+function renderFiles(){
+ let files=demoFiles[currentFolder]||{};
+ document.getElementById("fileList").innerHTML=Object.keys(files).map(f=>`<div class="file"><span>📄 ${escapeHTML(f)}</span><button onclick="editFile('${f.replace(/'/g,"")}')">Open</button></div>`).join("")||"This folder is empty.";
+}
+function editFile(name){
+ currentFile=name;
+ document.getElementById("fileEditor").value=demoFiles[currentFolder][name]||"";
+ document.getElementById("fileMessage").textContent="Editing: "+name;
 }
 function saveFile(){
- if(!currentFile){fileMessage.textContent="Select a file first.";return;}
- demoFiles[currentFolder][currentFile]=fileContent.value;
- fileMessage.textContent="Demo file saved in this page session.";
+ if(!currentFile){document.getElementById("fileMessage").textContent="Open a file first.";return;}
+ demoFiles[currentFolder][currentFile]=document.getElementById("fileEditor").value;
+ document.getElementById("fileMessage").textContent="Demo file saved.";
 }
-
-const plugins=[
- {name:"EssentialsX",category:"Administration",description:"Common server commands and utilities."},
- {name:"LuckPerms",category:"Administration",description:"Permission management demo."},
- {name:"WorldGuard",category:"Protection",description:"World protection features."},
- {name:"GriefPrevention",category:"Protection",description:"Claim protection demo."},
- {name:"Vault",category:"Economy",description:"Economy integration API demo."},
- {name:"ShopGUIPlus",category:"Economy",description:"In-game shop interface demo."},
- {name:"Geyser",category:"Gameplay",description:"Java and Bedrock connection bridge demo."},
- {name:"ViaVersion",category:"Gameplay",description:"Minecraft version compatibility demo."}
-];
-let installed=[];
-
+function newFile(){
+ let name=prompt("Enter a new file name:");
+ if(!name)return;
+ if(demoFiles[currentFolder][name]!==undefined){alert("That file already exists.");return;}
+ demoFiles[currentFolder][name]="";
+ currentFile=name;
+ document.getElementById("fileEditor").value="";
+ renderFiles();
+ document.getElementById("fileMessage").textContent="New demo file created. Add content and save it.";
+}
 function renderPlugins(){
- const search=pluginSearch.value.toLowerCase(),category=pluginCategory.value;
- const area=document.getElementById("pluginList");area.innerHTML="";
- plugins.filter(p=>(p.name.toLowerCase().includes(search)||p.description.toLowerCase().includes(search))&&(category==="all"||p.category===category)).forEach(p=>{
-  const card=document.createElement("div");card.className="plugin";
-  const title=document.createElement("h3");title.textContent=p.name;
-  const type=document.createElement("p");type.className="muted";type.textContent=p.category;
-  const desc=document.createElement("p");desc.textContent=p.description;
-  const b=document.createElement("button"),exists=installed.includes(p.name);
-  b.textContent=exists?"Uninstall Demo":"Install Demo";b.className=exists?"delete":"";
-  b.onclick=()=>togglePlugin(p.name);
-  card.append(title,type,desc,b);area.appendChild(card);
- });
- if(!area.children.length)area.textContent="No matching plugins found.";
+ let search=(document.getElementById("pluginSearch")?.value||"").toLowerCase();
+ let cat=document.getElementById("pluginCategory")?.value||"All";
+ let list=pluginData.filter(p=>(cat==="All"||p.cat===cat)&&(p.name.toLowerCase().includes(search)||p.desc.toLowerCase().includes(search)));
+ let target=document.getElementById("pluginList");
+ if(!target)return;
+ target.innerHTML=list.map(p=>{
+ let installed=installedPlugins.includes(p.name);
+ return `<div class="item"><b>${p.name}</b><p class="muted">${p.desc}</p><button class="${installed?'danger':'primary'}" onclick="togglePlugin('${p.name}')">${installed?'Uninstall demo':'Install demo'}</button></div>`;
+ }).join("")||"No matching plugins.";
 }
 function togglePlugin(name){
- if(installed.includes(name))installed=installed.filter(x=>x!==name);
- else installed.push(name);
- renderPlugins();renderInstalled();updateAdmin();
- console.textContent="Plugin list updated (demo): "+name;
+ if(installedPlugins.includes(name))installedPlugins=installedPlugins.filter(p=>p!==name);
+ else installedPlugins.push(name);
+ refresh();
 }
-function renderInstalled(){
- installedPlugins.innerHTML="";
- if(!installed.length){installedPlugins.textContent="No plugins installed.";return;}
- installed.forEach(name=>{const p=document.createElement("p");p.textContent="✓ "+name+" (demo)";installedPlugins.appendChild(p);});
+function createBackup(){
+ let name=document.getElementById("backupName").value.trim()||"Backup "+(backups.length+1);
+ let snapshot=JSON.parse(JSON.stringify(demoFiles));
+ backups.unshift({id:Date.now(),name,date:new Date().toLocaleString(),files:snapshot});
+ document.getElementById("backupName").value="";
+ document.getElementById("backupMessage").textContent="Demo backup created successfully!";
+ refresh();
 }
-
-function updateAdmin(){
- totalServers.textContent=servers.length;
- runningServers.textContent=servers.filter(s=>s.status==="Running (demo)").length;
- totalPlugins.textContent=installed.length;
- adminServers.innerHTML="";
- if(!servers.length)adminServers.textContent="No demo servers available.";
- servers.forEach(s=>{const p=document.createElement("p");p.textContent=s.name+" — "+s.status;adminServers.appendChild(p);});
- adminPlugins.innerHTML="";
- if(!installed.length)adminPlugins.textContent="No demo plugins installed.";
- installed.forEach(name=>{const p=document.createElement("p");p.textContent="✓ "+name;adminPlugins.appendChild(p);});
+function renderBackups(){
+ let target=document.getElementById("backupList");if(!target)return;
+ target.innerHTML=backups.length?backups.map(b=>`<div class="item"><b>💾 ${escapeHTML(b.name)}</b><p class="muted">${escapeHTML(b.date)}</p><div class="row"><button class="primary" onclick="restoreBackup(${b.id})">Restore demo backup</button><button class="danger" onclick="deleteBackup(${b.id})">Delete</button></div></div>`).join(""):"No backups created yet.";
 }
-
-openFolder("root");
-renderPlugins();
-renderServers();
+function restoreBackup(id){
+ let b=backups.find(x=>x.id===id);if(!b)return;
+ if(confirm("Restore this demo backup? Current demo files will be replaced.")){
+ demoFiles=JSON.parse(JSON.stringify(b.files));
+ openFolder("Server Root");
+ document.getElementById("backupMessage").textContent="Demo backup restored.";
+ }
+}
+function deleteBackup(id){
+ if(confirm("Delete this demo backup?")){backups=backups.filter(b=>b.id!==id);refresh();}
+}
+function sendCommand(){
+ let input=document.getElementById("consoleCommand");
+ let cmd=input.value.trim();if(!cmd)return;
+ let out=document.getElementById("consoleOutput");
+ out.textContent+="\n> "+cmd+"\n[DEMO] Command received. No real server is connected.";
+ input.value="";
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+openFolder("Server Root");
+refresh();
 </script>
 </body>
 </html>
