@@ -10,17 +10,21 @@
 body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
 header{padding:20px 7%;background:#111a30;border-bottom:1px solid #293b5c}
 .logo{font-size:26px;font-weight:bold;color:#61e6a5}
-main{max-width:1100px;margin:35px auto;padding:20px}
+main{max-width:1100px;margin:30px auto;padding:20px}
 .panel{background:#141f37;border:1px solid #293b5c;border-radius:14px;padding:22px;margin:20px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
 .stat,.server{background:#1b2945;padding:18px;border-radius:10px;margin-top:12px}
 .stat strong{display:block;font-size:26px;color:#61e6a5;margin-top:8px}
 .muted{color:#9eacc7}
-input,select{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #35496c;border-radius:8px;background:#0c1528;color:white}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #35496c;border-radius:8px;background:#0c1528;color:white}
+textarea{min-height:180px;font-family:monospace}
 button{background:#61e6a5;color:#07150f;border:0;border-radius:7px;padding:11px 15px;margin:5px;cursor:pointer;font-weight:bold}
 .stop,.delete{background:#e35b68;color:white}
 .restart,.secondary{background:#405777;color:white}
 .status{font-weight:bold;color:#ffc66d}
+.folder{display:inline-block;background:#1b2945;padding:15px;margin:7px;border-radius:9px;cursor:pointer;border:1px solid #35496c}
+.folder:hover{border-color:#61e6a5}
+.file{display:block;width:100%;text-align:left;background:#1b2945;color:white;margin:8px 0}
 footer{text-align:center;color:#8795b0;padding:30px}
 </style>
 </head>
@@ -40,39 +44,14 @@ footer{text-align:center;color:#8795b0;padding:30px}
 <h2>🚀 Create Minecraft Server</h2>
 <label>Server Name</label>
 <input id="serverName" placeholder="My Minecraft Server" maxlength="30">
-
 <label>Edition</label>
-<select id="edition">
-<option>Java Edition</option>
-<option>Bedrock Edition</option>
-</select>
-
+<select id="edition"><option>Java Edition</option><option>Bedrock Edition</option></select>
 <label>Minecraft Version</label>
-<select id="version">
-<option>Latest Release</option>
-<option>1.21.11</option>
-<option>1.21.10</option>
-<option>1.20.4</option>
-</select>
-
+<select id="version"><option>Latest Release</option><option>1.21.11</option><option>1.21.10</option><option>1.20.4</option></select>
 <label>Software</label>
-<select id="software">
-<option>Paper</option>
-<option>Vanilla</option>
-<option>Purpur</option>
-<option>Fabric</option>
-<option>Forge</option>
-</select>
-
+<select id="software"><option>Paper</option><option>Vanilla</option><option>Purpur</option><option>Fabric</option><option>Forge</option></select>
 <label>RAM target</label>
-<select id="ram">
-<option>2 GB</option>
-<option>4 GB</option>
-<option>8 GB</option>
-<option>16 GB</option>
-<option>48 GB (target only)</option>
-</select>
-
+<select id="ram"><option>2 GB</option><option>4 GB</option><option>8 GB</option><option>16 GB</option><option>48 GB (target only)</option></select>
 <button onclick="createServer()">Create Demo Server</button>
 <p id="message" class="muted"></p>
 </section>
@@ -83,13 +62,31 @@ footer{text-align:center;color:#8795b0;padding:30px}
 </section>
 
 <section class="panel">
+<h2>📁 File Manager</h2>
+<p class="muted">Select a demo folder to view its files.</p>
+<div id="folders">
+<button class="folder" onclick="openFolder('root')">📁 Server Root</button>
+<button class="folder" onclick="openFolder('plugins')">📁 plugins</button>
+<button class="folder" onclick="openFolder('world')">📁 world</button>
+<button class="folder" onclick="openFolder('logs')">📁 logs</button>
+</div>
+<h3 id="folderTitle">Server Root</h3>
+<div id="fileList"></div>
+<h3>📝 Demo File Editor</h3>
+<input id="fileName" placeholder="Selected file name" readonly>
+<textarea id="fileContent" placeholder="Select a file to preview its contents..."></textarea>
+<button onclick="saveFile()">Save Demo File</button>
+<p id="fileMessage" class="muted"></p>
+</section>
+
+<section class="panel">
 <h2>📟 Console Preview</h2>
 <p class="status" id="console">Demo console — not connected.</p>
 </section>
 
 <section class="panel">
-<h2>About this demo</h2>
-<p class="muted">These controls change the dashboard display only. Real Minecraft servers require a connected backend and hosting hardware. No real server is started by these buttons.</p>
+<h2>ℹ️ About this demo</h2>
+<p class="muted">This is a browser-based prototype. Files and server controls are demonstrations only. Real Minecraft files require a connected backend and hosting hardware.</p>
 </section>
 </main>
 <footer>© 2026 BlastHosting</footer>
@@ -105,8 +102,7 @@ function createServer(){
   return;
  }
  servers.push({
-  id:nextId++,
-  name:name,
+  id:nextId++,name,
   edition:document.getElementById("edition").value,
   version:document.getElementById("version").value,
   software:document.getElementById("software").value,
@@ -120,26 +116,25 @@ function createServer(){
 }
 
 function controlServer(id,action){
- const server=servers.find(s=>s.id===id);
- if(!server)return;
- if(action==="start")server.status="Running (demo)";
- if(action==="stop")server.status="Stopped";
- if(action==="restart")server.status="Running (demo)";
+ const s=servers.find(x=>x.id===id);
+ if(!s)return;
+ if(action==="start")s.status="Running (demo)";
+ if(action==="stop")s.status="Stopped";
+ if(action==="restart")s.status="Running (demo)";
  if(action==="delete"){
   if(!confirm("Delete this demo server?"))return;
-  servers=servers.filter(s=>s.id!==id);
-  document.getElementById("console").textContent="Demo server deleted.";
+  servers=servers.filter(x=>x.id!==id);
   renderServers();
   return;
  }
- document.getElementById("console").textContent=server.name+": "+action+" action (demo).";
+ document.getElementById("console").textContent=s.name+": "+action+" action (demo).";
  renderServers();
 }
 
 function renderServers(){
  const area=document.getElementById("servers");
  area.innerHTML="";
- if(servers.length===0){
+ if(!servers.length){
   area.innerHTML='<p class="muted">No servers created yet.</p>';
   return;
  }
@@ -155,15 +150,63 @@ function renderServers(){
   status.textContent="Status: "+s.status;
   card.append(title,details,status);
   [["Start","start",""],["Stop","stop","stop"],["Restart","restart","restart"],["Delete","delete","delete"]].forEach(item=>{
-   const button=document.createElement("button");
-   button.textContent=item[0];
-   button.className=item[2];
-   button.onclick=()=>controlServer(s.id,item[1]);
-   card.appendChild(button);
+   const b=document.createElement("button");
+   b.textContent=item[0];b.className=item[2];
+   b.onclick=()=>controlServer(s.id,item[1]);
+   card.appendChild(b);
   });
   area.appendChild(card);
  });
 }
+
+const demoFiles={
+ root:{
+  "server.properties":"# Demo Minecraft server settings\nmotd=Welcome to BlastHosting\nmax-players=20\ngamemode=survival\n",
+  "eula.txt":"# Demo EULA file\neula=false\n"
+ },
+ plugins:{"README.txt":"Demo plugins folder.\nNo real plugins are installed.\n"},
+ world:{"README.txt":"Demo world folder.\nNo real world data is stored.\n"},
+ logs:{"latest.log":"[Demo] BlastHosting console preview loaded.\n"}
+};
+
+let currentFolder="root";
+let currentFile="";
+
+function openFolder(folder){
+ currentFolder=folder;
+ currentFile="";
+ document.getElementById("folderTitle").textContent=folder==="root"?"Server Root":folder;
+ document.getElementById("fileName").value="";
+ document.getElementById("fileContent").value="";
+ const list=document.getElementById("fileList");
+ list.innerHTML="";
+ Object.keys(demoFiles[folder]).forEach(file=>{
+  const b=document.createElement("button");
+  b.className="file";
+  b.textContent="📄 "+file;
+  b.onclick=()=>openFile(file);
+  list.appendChild(b);
+ });
+ document.getElementById("fileMessage").textContent="";
+}
+
+function openFile(file){
+ currentFile=file;
+ document.getElementById("fileName").value=file;
+ document.getElementById("fileContent").value=demoFiles[currentFolder][file];
+ document.getElementById("fileMessage").textContent="Previewing demo file: "+file;
+}
+
+function saveFile(){
+ if(!currentFile){
+  document.getElementById("fileMessage").textContent="Select a file first.";
+  return;
+ }
+ demoFiles[currentFolder][currentFile]=document.getElementById("fileContent").value;
+ document.getElementById("fileMessage").textContent="Demo file saved in this page session.";
+}
+
+openFolder("root");
 </script>
 </body>
 </html>
