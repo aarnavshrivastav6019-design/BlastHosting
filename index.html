@@ -13,7 +13,7 @@ header{padding:20px 7%;background:#111a30;border-bottom:1px solid #293b5c}
 main{max-width:1100px;margin:30px auto;padding:20px}
 .panel{background:#141f37;border:1px solid #293b5c;border-radius:14px;padding:22px;margin:20px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
-.stat,.server{background:#1b2945;padding:18px;border-radius:10px;margin-top:12px}
+.stat,.server,.plugin{background:#1b2945;padding:18px;border-radius:10px;margin-top:12px}
 .stat strong{display:block;font-size:26px;color:#61e6a5;margin-top:8px}
 .muted{color:#9eacc7}
 input,select,textarea{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #35496c;border-radius:8px;background:#0c1528;color:white}
@@ -23,8 +23,8 @@ button{background:#61e6a5;color:#07150f;border:0;border-radius:7px;padding:11px 
 .restart,.secondary{background:#405777;color:white}
 .status{font-weight:bold;color:#ffc66d}
 .folder{display:inline-block;background:#1b2945;padding:15px;margin:7px;border-radius:9px;cursor:pointer;border:1px solid #35496c}
-.folder:hover{border-color:#61e6a5}
 .file{display:block;width:100%;text-align:left;background:#1b2945;color:white;margin:8px 0}
+.plugin button{margin-top:10px}
 footer{text-align:center;color:#8795b0;padding:30px}
 </style>
 </head>
@@ -63,8 +63,8 @@ footer{text-align:center;color:#8795b0;padding:30px}
 
 <section class="panel">
 <h2>📁 File Manager</h2>
-<p class="muted">Select a demo folder to view its files.</p>
-<div id="folders">
+<p class="muted">Select a demo folder.</p>
+<div>
 <button class="folder" onclick="openFolder('root')">📁 Server Root</button>
 <button class="folder" onclick="openFolder('plugins')">📁 plugins</button>
 <button class="folder" onclick="openFolder('world')">📁 world</button>
@@ -74,9 +74,26 @@ footer{text-align:center;color:#8795b0;padding:30px}
 <div id="fileList"></div>
 <h3>📝 Demo File Editor</h3>
 <input id="fileName" placeholder="Selected file name" readonly>
-<textarea id="fileContent" placeholder="Select a file to preview its contents..."></textarea>
+<textarea id="fileContent" placeholder="Select a file to preview..."></textarea>
 <button onclick="saveFile()">Save Demo File</button>
 <p id="fileMessage" class="muted"></p>
+</section>
+
+<section class="panel">
+<h2>🧩 Plugin Manager</h2>
+<p class="muted">Browse and manage demo plugins for your Minecraft server.</p>
+<input id="pluginSearch" placeholder="Search plugins..." oninput="renderPlugins()">
+<label>Plugin category</label>
+<select id="pluginCategory" onchange="renderPlugins()">
+<option value="all">All categories</option>
+<option value="Administration">Administration</option>
+<option value="Protection">Protection</option>
+<option value="Economy">Economy</option>
+<option value="Gameplay">Gameplay</option>
+</select>
+<div id="pluginList"></div>
+<h3>Installed Demo Plugins</h3>
+<div id="installedPlugins" class="muted">No plugins installed.</div>
 </section>
 
 <section class="panel">
@@ -86,7 +103,7 @@ footer{text-align:center;color:#8795b0;padding:30px}
 
 <section class="panel">
 <h2>ℹ️ About this demo</h2>
-<p class="muted">This is a browser-based prototype. Files and server controls are demonstrations only. Real Minecraft files require a connected backend and hosting hardware.</p>
+<p class="muted">This is a browser-based prototype. Server controls, files and plugin installation are demonstrations only. Real hosting requires a connected backend and hosting hardware. Never upload untrusted plugin files to a real server.</p>
 </section>
 </main>
 <footer>© 2026 BlastHosting</footer>
@@ -97,21 +114,11 @@ let nextId=1;
 
 function createServer(){
  const name=document.getElementById("serverName").value.trim();
- if(!name){
-  document.getElementById("message").textContent="Enter a server name first.";
-  return;
- }
- servers.push({
-  id:nextId++,name,
-  edition:document.getElementById("edition").value,
-  version:document.getElementById("version").value,
-  software:document.getElementById("software").value,
-  ram:document.getElementById("ram").value,
-  status:"Stopped"
- });
- document.getElementById("serverName").value="";
- document.getElementById("message").textContent="Demo server created!";
- document.getElementById("console").textContent="Created demo server: "+name;
+ if(!name){document.getElementById("message").textContent="Enter a server name first.";return;}
+ servers.push({id:nextId++,name,edition:edition.value,version:version.value,software:software.value,ram:ram.value,status:"Stopped"});
+ serverName.value="";
+ message.textContent="Demo server created!";
+ console.textContent="Created demo server: "+name;
  renderServers();
 }
 
@@ -124,89 +131,105 @@ function controlServer(id,action){
  if(action==="delete"){
   if(!confirm("Delete this demo server?"))return;
   servers=servers.filter(x=>x.id!==id);
-  renderServers();
-  return;
+  renderServers();return;
  }
- document.getElementById("console").textContent=s.name+": "+action+" action (demo).";
+ console.textContent=s.name+": "+action+" action (demo).";
  renderServers();
 }
 
 function renderServers(){
  const area=document.getElementById("servers");
  area.innerHTML="";
- if(!servers.length){
-  area.innerHTML='<p class="muted">No servers created yet.</p>';
-  return;
- }
+ if(!servers.length){area.innerHTML='<p class="muted">No servers created yet.</p>';return;}
  servers.forEach(s=>{
-  const card=document.createElement("div");
-  card.className="server";
-  const title=document.createElement("h3");
-  title.textContent=s.name;
-  const details=document.createElement("p");
-  details.textContent=s.edition+" • "+s.version+" • "+s.software+" • "+s.ram;
-  const status=document.createElement("p");
-  status.className="status";
-  status.textContent="Status: "+s.status;
+  const card=document.createElement("div");card.className="server";
+  const title=document.createElement("h3");title.textContent=s.name;
+  const details=document.createElement("p");details.textContent=s.edition+" • "+s.version+" • "+s.software+" • "+s.ram;
+  const status=document.createElement("p");status.className="status";status.textContent="Status: "+s.status;
   card.append(title,details,status);
   [["Start","start",""],["Stop","stop","stop"],["Restart","restart","restart"],["Delete","delete","delete"]].forEach(item=>{
-   const b=document.createElement("button");
-   b.textContent=item[0];b.className=item[2];
-   b.onclick=()=>controlServer(s.id,item[1]);
-   card.appendChild(b);
+   const b=document.createElement("button");b.textContent=item[0];b.className=item[2];b.onclick=()=>controlServer(s.id,item[1]);card.appendChild(b);
   });
   area.appendChild(card);
  });
 }
 
 const demoFiles={
- root:{
-  "server.properties":"# Demo Minecraft server settings\nmotd=Welcome to BlastHosting\nmax-players=20\ngamemode=survival\n",
-  "eula.txt":"# Demo EULA file\neula=false\n"
- },
- plugins:{"README.txt":"Demo plugins folder.\nNo real plugins are installed.\n"},
- world:{"README.txt":"Demo world folder.\nNo real world data is stored.\n"},
+ root:{"server.properties":"# Demo Minecraft server settings\nmotd=Welcome to BlastHosting\nmax-players=20\ngamemode=survival\n","eula.txt":"# Demo EULA file\neula=false\n"},
+ plugins:{"README.txt":"Demo plugins folder.\n"},
+ world:{"README.txt":"Demo world folder.\n"},
  logs:{"latest.log":"[Demo] BlastHosting console preview loaded.\n"}
 };
-
-let currentFolder="root";
-let currentFile="";
+let currentFolder="root",currentFile="";
 
 function openFolder(folder){
- currentFolder=folder;
- currentFile="";
- document.getElementById("folderTitle").textContent=folder==="root"?"Server Root":folder;
- document.getElementById("fileName").value="";
- document.getElementById("fileContent").value="";
- const list=document.getElementById("fileList");
- list.innerHTML="";
+ currentFolder=folder;currentFile="";
+ folderTitle.textContent=folder==="root"?"Server Root":folder;
+ fileName.value="";fileContent.value="";
+ fileList.innerHTML="";
  Object.keys(demoFiles[folder]).forEach(file=>{
-  const b=document.createElement("button");
-  b.className="file";
-  b.textContent="📄 "+file;
-  b.onclick=()=>openFile(file);
-  list.appendChild(b);
+  const b=document.createElement("button");b.className="file";b.textContent="📄 "+file;b.onclick=()=>openFile(file);fileList.appendChild(b);
  });
- document.getElementById("fileMessage").textContent="";
+ fileMessage.textContent="";
 }
-
 function openFile(file){
- currentFile=file;
- document.getElementById("fileName").value=file;
- document.getElementById("fileContent").value=demoFiles[currentFolder][file];
- document.getElementById("fileMessage").textContent="Previewing demo file: "+file;
+ currentFile=file;fileName.value=file;fileContent.value=demoFiles[currentFolder][file];
+ fileMessage.textContent="Previewing demo file: "+file;
 }
-
 function saveFile(){
- if(!currentFile){
-  document.getElementById("fileMessage").textContent="Select a file first.";
-  return;
- }
- demoFiles[currentFolder][currentFile]=document.getElementById("fileContent").value;
- document.getElementById("fileMessage").textContent="Demo file saved in this page session.";
+ if(!currentFile){fileMessage.textContent="Select a file first.";return;}
+ demoFiles[currentFolder][currentFile]=fileContent.value;
+ fileMessage.textContent="Demo file saved in this page session.";
 }
 
+const plugins=[
+ {name:"EssentialsX",category:"Administration",description:"Common server commands and utilities."},
+ {name:"LuckPerms",category:"Administration",description:"Permission management demo."},
+ {name:"WorldGuard",category:"Protection",description:"World protection features."},
+ {name:"GriefPrevention",category:"Protection",description:"Claim protection demo."},
+ {name:"Vault",category:"Economy",description:"Economy integration API demo."},
+ {name:"ShopGUIPlus",category:"Economy",description:"In-game shop interface demo."},
+ {name:"Geyser",category:"Gameplay",description:"Java and Bedrock connection bridge demo."},
+ {name:"ViaVersion",category:"Gameplay",description:"Minecraft version compatibility demo."}
+];
+let installed=[];
+
+function renderPlugins(){
+ const search=pluginSearch.value.toLowerCase();
+ const category=pluginCategory.value;
+ const area=document.getElementById("pluginList");
+ area.innerHTML="";
+ plugins.filter(p=>(p.name.toLowerCase().includes(search)||p.description.toLowerCase().includes(search))&&(category==="all"||p.category===category)).forEach(p=>{
+  const card=document.createElement("div");card.className="plugin";
+  const title=document.createElement("h3");title.textContent=p.name;
+  const type=document.createElement("p");type.className="muted";type.textContent=p.category;
+  const desc=document.createElement("p");desc.textContent=p.description;
+  const b=document.createElement("button");
+  const exists=installed.includes(p.name);
+  b.textContent=exists?"Uninstall Demo":"Install Demo";
+  b.className=exists?"delete":"";
+  b.onclick=()=>togglePlugin(p.name);
+  card.append(title,type,desc,b);area.appendChild(card);
+ });
+ if(!area.children.length)area.textContent="No matching plugins found.";
+}
+function togglePlugin(name){
+ if(installed.includes(name))installed=installed.filter(x=>x!==name);
+ else installed.push(name);
+ renderPlugins();
+ renderInstalled();
+ console.textContent="Plugin list updated (demo): "+name;
+}
+function renderInstalled(){
+ installedPlugins.innerHTML="";
+ if(!installed.length){installedPlugins.textContent="No plugins installed.";return;}
+ installed.forEach(name=>{
+  const item=document.createElement("p");item.textContent="✓ "+name+" (demo)";
+  installedPlugins.appendChild(item);
+ });
+}
 openFolder("root");
+renderPlugins();
 </script>
 </body>
 </html>
