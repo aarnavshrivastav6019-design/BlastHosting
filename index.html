@@ -10,7 +10,9 @@
 body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
 header{padding:20px 7%;background:#111a30;border-bottom:1px solid #293b5c}
 .logo{font-size:26px;font-weight:bold;color:#61e6a5}
-main{max-width:1100px;margin:30px auto;padding:20px}
+nav{margin-top:15px;display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;background:#1b2945;padding:9px 12px;border-radius:7px}
+main{max-width:1100px;margin:25px auto;padding:20px}
 .panel{background:#141f37;border:1px solid #293b5c;border-radius:14px;padding:22px;margin:20px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
 .stat,.server,.plugin{background:#1b2945;padding:18px;border-radius:10px;margin-top:12px}
@@ -25,22 +27,33 @@ button{background:#61e6a5;color:#07150f;border:0;border-radius:7px;padding:11px 
 .folder{display:inline-block;background:#1b2945;padding:15px;margin:7px;border-radius:9px;cursor:pointer;border:1px solid #35496c}
 .file{display:block;width:100%;text-align:left;background:#1b2945;color:white;margin:8px 0}
 .plugin button{margin-top:10px}
+.admin-stat{border-left:4px solid #61e6a5}
 footer{text-align:center;color:#8795b0;padding:30px}
 </style>
 </head>
 <body>
-<header><div class="logo">⚡ BlastHosting</div></header>
+<header>
+<div class="logo">⚡ BlastHosting</div>
+<nav>
+<a href="#dashboard">Dashboard</a>
+<a href="#create">Create Server</a>
+<a href="#files">File Manager</a>
+<a href="#plugins">Plugins</a>
+<a href="#admin">Admin Panel</a>
+</nav>
+</header>
 <main>
+<section id="dashboard">
 <h1>BlastHosting Dashboard</h1>
 <p class="muted">Your Minecraft server control panel.</p>
-
 <div class="grid">
 <div class="stat">RAM target<strong>48 GB</strong></div>
 <div class="stat">Storage target<strong>48 GB</strong></div>
 <div class="stat">Uptime goal<strong>24/7</strong></div>
 </div>
+</section>
 
-<section class="panel">
+<section class="panel" id="create">
 <h2>🚀 Create Minecraft Server</h2>
 <label>Server Name</label>
 <input id="serverName" placeholder="My Minecraft Server" maxlength="30">
@@ -61,15 +74,13 @@ footer{text-align:center;color:#8795b0;padding:30px}
 <div id="servers"><p class="muted">No servers created yet.</p></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="files">
 <h2>📁 File Manager</h2>
 <p class="muted">Select a demo folder.</p>
-<div>
 <button class="folder" onclick="openFolder('root')">📁 Server Root</button>
 <button class="folder" onclick="openFolder('plugins')">📁 plugins</button>
 <button class="folder" onclick="openFolder('world')">📁 world</button>
 <button class="folder" onclick="openFolder('logs')">📁 logs</button>
-</div>
 <h3 id="folderTitle">Server Root</h3>
 <div id="fileList"></div>
 <h3>📝 Demo File Editor</h3>
@@ -79,9 +90,8 @@ footer{text-align:center;color:#8795b0;padding:30px}
 <p id="fileMessage" class="muted"></p>
 </section>
 
-<section class="panel">
+<section class="panel" id="plugins">
 <h2>🧩 Plugin Manager</h2>
-<p class="muted">Browse and manage demo plugins for your Minecraft server.</p>
 <input id="pluginSearch" placeholder="Search plugins..." oninput="renderPlugins()">
 <label>Plugin category</label>
 <select id="pluginCategory" onchange="renderPlugins()">
@@ -96,14 +106,30 @@ footer{text-align:center;color:#8795b0;padding:30px}
 <div id="installedPlugins" class="muted">No plugins installed.</div>
 </section>
 
+<section class="panel" id="admin">
+<h2>🛡️ BlastHosting Admin Panel</h2>
+<p class="muted">Prototype overview of this dashboard.</p>
+<div class="grid">
+<div class="stat admin-stat">Total demo servers<strong id="totalServers">0</strong></div>
+<div class="stat admin-stat">Running demo servers<strong id="runningServers">0</strong></div>
+<div class="stat admin-stat">Installed demo plugins<strong id="totalPlugins">0</strong></div>
+<div class="stat admin-stat">Registered users<strong>0</strong></div>
+</div>
+<h3>Server Overview</h3>
+<div id="adminServers" class="muted">No demo servers available.</div>
+<h3>Plugin Overview</h3>
+<div id="adminPlugins" class="muted">No demo plugins installed.</div>
+<p class="muted">Admin statistics are based only on this browser session. This is not a secure administrator account or a real hosting control panel.</p>
+</section>
+
 <section class="panel">
 <h2>📟 Console Preview</h2>
 <p class="status" id="console">Demo console — not connected.</p>
 </section>
 
 <section class="panel">
-<h2>ℹ️ About this demo</h2>
-<p class="muted">This is a browser-based prototype. Server controls, files and plugin installation are demonstrations only. Real hosting requires a connected backend and hosting hardware. Never upload untrusted plugin files to a real server.</p>
+<h2>ℹ️ Important</h2>
+<p class="muted">This is a browser-based prototype. Real server controls, files, plugins, user accounts and administration need a secure backend and actual hosting hardware. The displayed 48 GB and 24/7 values are goals, not available resources.</p>
 </section>
 </main>
 <footer>© 2026 BlastHosting</footer>
@@ -140,7 +166,7 @@ function controlServer(id,action){
 function renderServers(){
  const area=document.getElementById("servers");
  area.innerHTML="";
- if(!servers.length){area.innerHTML='<p class="muted">No servers created yet.</p>';return;}
+ if(!servers.length){area.textContent="No servers created yet.";updateAdmin();return;}
  servers.forEach(s=>{
   const card=document.createElement("div");card.className="server";
   const title=document.createElement("h3");title.textContent=s.name;
@@ -152,10 +178,11 @@ function renderServers(){
   });
   area.appendChild(card);
  });
+ updateAdmin();
 }
 
 const demoFiles={
- root:{"server.properties":"# Demo Minecraft server settings\nmotd=Welcome to BlastHosting\nmax-players=20\ngamemode=survival\n","eula.txt":"# Demo EULA file\neula=false\n"},
+ root:{"server.properties":"# Demo settings\nmotd=Welcome to BlastHosting\nmax-players=20\ngamemode=survival\n","eula.txt":"# Demo EULA file\neula=false\n"},
  plugins:{"README.txt":"Demo plugins folder.\n"},
  world:{"README.txt":"Demo world folder.\n"},
  logs:{"latest.log":"[Demo] BlastHosting console preview loaded.\n"}
@@ -165,8 +192,7 @@ let currentFolder="root",currentFile="";
 function openFolder(folder){
  currentFolder=folder;currentFile="";
  folderTitle.textContent=folder==="root"?"Server Root":folder;
- fileName.value="";fileContent.value="";
- fileList.innerHTML="";
+ fileName.value="";fileContent.value="";fileList.innerHTML="";
  Object.keys(demoFiles[folder]).forEach(file=>{
   const b=document.createElement("button");b.className="file";b.textContent="📄 "+file;b.onclick=()=>openFile(file);fileList.appendChild(b);
  });
@@ -195,19 +221,15 @@ const plugins=[
 let installed=[];
 
 function renderPlugins(){
- const search=pluginSearch.value.toLowerCase();
- const category=pluginCategory.value;
- const area=document.getElementById("pluginList");
- area.innerHTML="";
+ const search=pluginSearch.value.toLowerCase(),category=pluginCategory.value;
+ const area=document.getElementById("pluginList");area.innerHTML="";
  plugins.filter(p=>(p.name.toLowerCase().includes(search)||p.description.toLowerCase().includes(search))&&(category==="all"||p.category===category)).forEach(p=>{
   const card=document.createElement("div");card.className="plugin";
   const title=document.createElement("h3");title.textContent=p.name;
   const type=document.createElement("p");type.className="muted";type.textContent=p.category;
   const desc=document.createElement("p");desc.textContent=p.description;
-  const b=document.createElement("button");
-  const exists=installed.includes(p.name);
-  b.textContent=exists?"Uninstall Demo":"Install Demo";
-  b.className=exists?"delete":"";
+  const b=document.createElement("button"),exists=installed.includes(p.name);
+  b.textContent=exists?"Uninstall Demo":"Install Demo";b.className=exists?"delete":"";
   b.onclick=()=>togglePlugin(p.name);
   card.append(title,type,desc,b);area.appendChild(card);
  });
@@ -216,20 +238,30 @@ function renderPlugins(){
 function togglePlugin(name){
  if(installed.includes(name))installed=installed.filter(x=>x!==name);
  else installed.push(name);
- renderPlugins();
- renderInstalled();
+ renderPlugins();renderInstalled();updateAdmin();
  console.textContent="Plugin list updated (demo): "+name;
 }
 function renderInstalled(){
  installedPlugins.innerHTML="";
  if(!installed.length){installedPlugins.textContent="No plugins installed.";return;}
- installed.forEach(name=>{
-  const item=document.createElement("p");item.textContent="✓ "+name+" (demo)";
-  installedPlugins.appendChild(item);
- });
+ installed.forEach(name=>{const p=document.createElement("p");p.textContent="✓ "+name+" (demo)";installedPlugins.appendChild(p);});
 }
+
+function updateAdmin(){
+ totalServers.textContent=servers.length;
+ runningServers.textContent=servers.filter(s=>s.status==="Running (demo)").length;
+ totalPlugins.textContent=installed.length;
+ adminServers.innerHTML="";
+ if(!servers.length)adminServers.textContent="No demo servers available.";
+ servers.forEach(s=>{const p=document.createElement("p");p.textContent=s.name+" — "+s.status;adminServers.appendChild(p);});
+ adminPlugins.innerHTML="";
+ if(!installed.length)adminPlugins.textContent="No demo plugins installed.";
+ installed.forEach(name=>{const p=document.createElement("p");p.textContent="✓ "+name;adminPlugins.appendChild(p);});
+}
+
 openFolder("root");
 renderPlugins();
+renderServers();
 </script>
 </body>
 </html>
