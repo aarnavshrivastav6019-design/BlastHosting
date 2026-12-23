@@ -3,97 +3,124 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BlastHosting | Minecraft Hosting</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlastHosting</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial}
-header{background:#151c30;padding:20px 6%;display:flex;
-justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:bold;color:#a78bfa}
-button{background:#7954ff;color:white;border:0;padding:12px 18px;
-border-radius:8px;cursor:pointer;font-weight:bold}
-main{padding:35px 6%}
-h1{font-size:32px}
-.muted{color:#9ca3b8}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-gap:18px;margin:25px 0}
-.card{background:#171f35;padding:22px;border-radius:12px;
-border:1px solid #293450}
-.card h3{color:#a78bfa;margin-top:0}
-.server{display:flex;justify-content:space-between;align-items:center;
-flex-wrap:wrap;gap:15px}
-.status{color:#fbbf24}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-input,select{padding:12px;border-radius:7px;border:1px solid #34415f;
-background:#0d1426;color:white;margin:8px 0;width:100%}
-#console{background:#05080e;color:#8cf5a5;padding:15px;
-height:150px;overflow:auto;font-family:monospace;border-radius:8px}
-footer{text-align:center;padding:30px;color:#888}
+body{margin:0;background:#0b1020;color:white;font-family:Arial}
+header{padding:20px 6%;background:#151c30;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;color:#a78bfa;font-weight:bold}
+button{background:#7954ff;color:white;padding:12px 18px;border:0;border-radius:8px;cursor:pointer}
+main{padding:30px 6%}
+.card{background:#171f35;padding:22px;border-radius:12px;margin:18px 0}
+input{display:block;width:100%;padding:13px;margin:12px 0;background:#0b1020;color:white;border:1px solid #34415f;border-radius:7px}
+.hidden{display:none}
+.muted{color:#aab1c5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+a{color:#b8a4ff;cursor:pointer}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">⚡ BlastHosting</div>
-<div>24/7 Minecraft Hosting</div>
+<div id="nav"></div>
 </header>
+
 <main>
-<h1>Server Dashboard</h1>
-<p class="muted">Manage your Minecraft servers in one place.</p>
-
-<div class="stats">
-<div class="card"><h3>RAM Limit</h3><h2>48 GB</h2></div>
-<div class="card"><h3>Disk Limit</h3><h2>48 GB</h2></div>
-<div class="card"><h3>Uptime Goal</h3><h2>24/7</h2></div>
+<section id="auth" class="card">
+<h1>Welcome to BlastHosting</h1>
+<p class="muted">Create your account or log in.</p>
+<div id="register">
+<h2>Create Account</h2>
+<input id="newName" placeholder="Username">
+<input id="newEmail" type="email" placeholder="Email">
+<input id="newPass" type="password" placeholder="Password">
+<button onclick="register()">Register</button>
+<p>Already registered? <a onclick="showLogin()">Login here</a></p>
 </div>
+<div id="login" class="hidden">
+<h2>Login</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p>New user? <a onclick="showRegister()">Create account</a></p>
+</div>
+</section>
 
+<section id="dashboard" class="hidden">
+<h1>Server Dashboard</h1>
+<p class="muted">Welcome, <span id="welcome"></span>!</p>
+<div class="stats">
+<div class="card"><h3>RAM plan</h3><h2>48 GB</h2></div>
+<div class="card"><h3>Storage plan</h3><h2>48 GB</h2></div>
+<div class="card"><h3>Uptime goal</h3><h2>24/7</h2></div>
+</div>
 <div class="card">
-<h2>Create a Minecraft Server</h2>
-<input id="serverName" placeholder="Enter server name">
+<h2>Create Minecraft Server</h2>
+<input id="serverName" placeholder="Server name">
 <select id="edition">
-<option>Java Edition</option>
-<option>Bedrock Edition</option>
-</select>
-<select id="software">
-<option>Paper</option>
-<option>Purpur</option>
-<option>Vanilla</option>
-<option>Fabric</option>
-<option>Forge</option>
+<option>Java Edition</option><option>Bedrock Edition</option>
 </select>
 <button onclick="createServer()">Create Server</button>
-<p class="muted">Resource limits are targets, not currently provisioned capacity.</p>
+<p id="serverStatus" class="muted">No server created.</p>
 </div>
-
-<h2>Your Servers</h2>
-<div id="servers"></div>
-
-<h2>Server Console Preview</h2>
-<div id="console">BlastHosting panel ready. Connect real server infrastructure to enable console access.</div>
+</section>
 </main>
-<footer>© 2026 BlastHosting | Minecraft Server Hosting</footer>
 
 <script>
+function getUsers(){
+try{return JSON.parse(localStorage.getItem('blastUsers')||'{}')}
+catch(e){return {}}
+}
+function showLogin(){
+document.getElementById('register').classList.add('hidden');
+document.getElementById('login').classList.remove('hidden');
+}
+function showRegister(){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('register').classList.remove('hidden');
+}
+function register(){
+let name=document.getElementById('newName').value.trim();
+let email=document.getElementById('newEmail').value.trim().toLowerCase();
+let pass=document.getElementById('newPass').value;
+if(!name||!email||!pass)return alert('Fill in all fields');
+let users=getUsers();
+if(users[email])return alert('Account already exists');
+users[email]={name,pass};
+localStorage.setItem('blastUsers',JSON.stringify(users));
+alert('Account created! Please login.');
+showLogin();
+}
+function login(){
+let email=document.getElementById('email').value.trim().toLowerCase();
+let pass=document.getElementById('pass').value;
+let user=getUsers()[email];
+if(!user||user.pass!==pass)return alert('Incorrect login details');
+localStorage.setItem('blastSession',email);
+showDashboard(user.name);
+}
+function showDashboard(name){
+document.getElementById('auth').classList.add('hidden');
+document.getElementById('dashboard').classList.remove('hidden');
+document.getElementById('welcome').textContent=name;
+document.getElementById('nav').innerHTML='<button onclick="logout()">Logout</button>';
+}
+function logout(){
+localStorage.removeItem('blastSession');
+location.reload();
+}
 function createServer(){
- const name=document.getElementById('serverName').value.trim();
- const edition=document.getElementById('edition').value;
- const software=document.getElementById('software').value;
- if(!name){alert('Enter a server name');return;}
- const box=document.createElement('div');
- box.className='card';
- const heading=document.createElement('h3');
- heading.textContent=name;
- const info=document.createElement('p');
- info.className='muted';
- info.textContent=edition+' • '+software;
- const status=document.createElement('p');
- status.className='status';
- status.textContent='Not connected to hosting hardware';
- box.append(heading,info,status);
- document.getElementById('servers').append(box);
- document.getElementById('serverName').value='';
+let name=document.getElementById('serverName').value.trim();
+if(!name)return alert('Enter a server name');
+document.getElementById('serverStatus').textContent=
+name+' — Waiting for real hosting infrastructure.';
+}
+let session=localStorage.getItem('blastSession');
+if(session){
+let user=getUsers()[session];
+if(user)showDashboard(user.name);
 }
 </script>
 </body>
 </html>
-
