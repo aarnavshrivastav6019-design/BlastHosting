@@ -3,56 +3,45 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BlastHosting | Minecraft Server Hosting</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlastHosting</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
-header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;background:#111a30;border-bottom:1px solid #263451}
-.logo{font-size:25px;font-weight:bold;color:#61e6a5}
-nav a{color:#dce6fa;text-decoration:none;margin-left:18px}
+header{padding:20px 7%;background:#111a30;border-bottom:1px solid #293b5c}
+.logo{font-size:26px;font-weight:bold;color:#61e6a5}
 main{max-width:1100px;margin:35px auto;padding:20px}
-h1{font-size:34px}
-.muted{color:#9eacc7}
 .panel{background:#141f37;border:1px solid #293b5c;border-radius:14px;padding:22px;margin:20px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.stat{background:#1b2945;padding:18px;border-radius:12px}
-.stat strong{display:block;font-size:26px;color:#61e6a5;margin-top:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.stat,.server{background:#1b2945;padding:18px;border-radius:10px;margin-top:12px}
+.stat strong{display:block;font-size:26px;color:#61e6a5;margin-top:8px}
+.muted{color:#9eacc7}
 input,select{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #35496c;border-radius:8px;background:#0c1528;color:white}
-button{background:#61e6a5;color:#07150f;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer}
-button:hover{opacity:.85}
-.secondary{background:#344766;color:white}
-.server{background:#1b2945;padding:18px;border-radius:10px;margin-top:12px}
-.status{color:#ffc66d;font-weight:bold}
+button{background:#61e6a5;color:#07150f;border:0;border-radius:7px;padding:11px 15px;margin:5px;cursor:pointer;font-weight:bold}
+.stop,.delete{background:#e35b68;color:white}
+.restart,.secondary{background:#405777;color:white}
+.status{font-weight:bold;color:#ffc66d}
 footer{text-align:center;color:#8795b0;padding:30px}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">⚡ BlastHosting</div>
-<nav><a href="#dashboard">Dashboard</a><a href="#create">Create Server</a></nav>
-</header>
-
+<header><div class="logo">⚡ BlastHosting</div></header>
 <main>
-<section id="dashboard">
-<h1>Welcome to BlastHosting</h1>
-<p class="muted">Your Minecraft hosting control panel.</p>
+<h1>BlastHosting Dashboard</h1>
+<p class="muted">Your Minecraft server control panel.</p>
 
 <div class="grid">
 <div class="stat">RAM target<strong>48 GB</strong></div>
 <div class="stat">Storage target<strong>48 GB</strong></div>
 <div class="stat">Uptime goal<strong>24/7</strong></div>
 </div>
-</section>
 
-<section class="panel" id="create">
-<h2>🚀 Create a Minecraft Server</h2>
-<p class="muted">Choose your server settings below.</p>
-
+<section class="panel">
+<h2>🚀 Create Minecraft Server</h2>
 <label>Server Name</label>
 <input id="serverName" placeholder="My Minecraft Server" maxlength="30">
 
-<label>Game Edition</label>
+<label>Edition</label>
 <select id="edition">
 <option>Java Edition</option>
 <option>Bedrock Edition</option>
@@ -66,7 +55,7 @@ footer{text-align:center;color:#8795b0;padding:30px}
 <option>1.20.4</option>
 </select>
 
-<label>Server Software</label>
+<label>Software</label>
 <select id="software">
 <option>Paper</option>
 <option>Vanilla</option>
@@ -85,59 +74,95 @@ footer{text-align:center;color:#8795b0;padding:30px}
 </select>
 
 <button onclick="createServer()">Create Demo Server</button>
-<p class="muted" id="message"></p>
+<p id="message" class="muted"></p>
 </section>
 
 <section class="panel">
 <h2>🖥️ My Servers</h2>
-<p class="muted">Your demo servers appear here.</p>
-<div id="servers">
-<p class="muted">No servers created yet.</p>
-</div>
+<div id="servers"><p class="muted">No servers created yet.</p></div>
 </section>
 
 <section class="panel">
 <h2>📟 Console Preview</h2>
-<div class="server">
-<p class="status">Demo console — not connected to Minecraft.</p>
-<code id="console">BlastHosting dashboard loaded successfully.</code>
-</div>
+<p class="status" id="console">Demo console — not connected.</p>
 </section>
 
 <section class="panel">
-<h2>ℹ️ Important</h2>
-<p class="muted">This is a website prototype. Creating a demo server does not start a real Minecraft server. Real server hosting needs a connected backend and a computer with enough available RAM and storage.</p>
+<h2>About this demo</h2>
+<p class="muted">These controls change the dashboard display only. Real Minecraft servers require a connected backend and hosting hardware. No real server is started by these buttons.</p>
 </section>
 </main>
-
-<footer>© 2026 BlastHosting | Minecraft Hosting Dashboard</footer>
+<footer>© 2026 BlastHosting</footer>
 
 <script>
+let servers=[];
+let nextId=1;
+
 function createServer(){
  const name=document.getElementById("serverName").value.trim();
- const edition=document.getElementById("edition").value;
- const version=document.getElementById("version").value;
- const software=document.getElementById("software").value;
- const ram=document.getElementById("ram").value;
- const message=document.getElementById("message");
  if(!name){
-  message.textContent="Please enter a server name.";
+  document.getElementById("message").textContent="Enter a server name first.";
   return;
  }
- const box=document.createElement("div");
- box.className="server";
- const heading=document.createElement("h3");
- heading.textContent=name;
- const details=document.createElement("p");
- details.textContent=edition+" • "+version+" • "+software+" • "+ram;
- const status=document.createElement("p");
- status.className="status";
- status.textContent="Demo only — not running";
- box.append(heading,details,status);
- document.getElementById("servers").appendChild(box);
- document.getElementById("console").textContent="Demo server created: "+name;
- message.textContent="Demo server added to your dashboard!";
+ servers.push({
+  id:nextId++,
+  name:name,
+  edition:document.getElementById("edition").value,
+  version:document.getElementById("version").value,
+  software:document.getElementById("software").value,
+  ram:document.getElementById("ram").value,
+  status:"Stopped"
+ });
  document.getElementById("serverName").value="";
+ document.getElementById("message").textContent="Demo server created!";
+ document.getElementById("console").textContent="Created demo server: "+name;
+ renderServers();
+}
+
+function controlServer(id,action){
+ const server=servers.find(s=>s.id===id);
+ if(!server)return;
+ if(action==="start")server.status="Running (demo)";
+ if(action==="stop")server.status="Stopped";
+ if(action==="restart")server.status="Running (demo)";
+ if(action==="delete"){
+  if(!confirm("Delete this demo server?"))return;
+  servers=servers.filter(s=>s.id!==id);
+  document.getElementById("console").textContent="Demo server deleted.";
+  renderServers();
+  return;
+ }
+ document.getElementById("console").textContent=server.name+": "+action+" action (demo).";
+ renderServers();
+}
+
+function renderServers(){
+ const area=document.getElementById("servers");
+ area.innerHTML="";
+ if(servers.length===0){
+  area.innerHTML='<p class="muted">No servers created yet.</p>';
+  return;
+ }
+ servers.forEach(s=>{
+  const card=document.createElement("div");
+  card.className="server";
+  const title=document.createElement("h3");
+  title.textContent=s.name;
+  const details=document.createElement("p");
+  details.textContent=s.edition+" • "+s.version+" • "+s.software+" • "+s.ram;
+  const status=document.createElement("p");
+  status.className="status";
+  status.textContent="Status: "+s.status;
+  card.append(title,details,status);
+  [["Start","start",""],["Stop","stop","stop"],["Restart","restart","restart"],["Delete","delete","delete"]].forEach(item=>{
+   const button=document.createElement("button");
+   button.textContent=item[0];
+   button.className=item[2];
+   button.onclick=()=>controlServer(s.id,item[1]);
+   card.appendChild(button);
+  });
+  area.appendChild(card);
+ });
 }
 </script>
 </body>
